@@ -1,0 +1,675 @@
+<?php
+/**
+ * XML-RPC Implementation Guide
+ * 
+ * This file demonstrates the fundamentals of XML-RPC
+ * with detailed explanations of concepts and examples
+ */
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>XML-RPC Implementation Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        .navbar {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .navbar .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .navbar h1 { font-size: 24px; margin: 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        section {
+            background: white;
+            margin: 30px 0;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2c3e50;
+            margin: 20px 0 10px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+        }
+        h3 { color: #34495e; margin: 15px 0 10px 0; }
+        p { margin: 10px 0; }
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .example {
+            background: #ecf0f1;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #3498db;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #ecf0f1;
+        }
+        .note {
+            background: #d1ecf1;
+            border-left: 4px solid #0c5460;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #0c5460;
+        }
+        .warning {
+            background: #f8d7da;
+            border-left: 4px solid #721c24;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #721c24;
+        }
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #155724;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #155724;
+        }
+        ul, ol { margin: 10px 0; padding-left: 30px; }
+        li { margin: 5px 0; }
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .link-card {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .link-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .link-card a {
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .link-card p {
+            color: #666;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="container">
+            <h1>📡 XML-RPC Implementation Guide</h1>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Introduction -->
+        <section>
+            <h2>Introduction to XML-RPC</h2>
+            <p>XML-RPC is a specification and a set of implementations that allow software running on disparate operating systems and/or programming languages to make procedure calls over the Internet. It's a way of encoding procedure calls in XML that can be transmitted over HTTP.</p>
+            
+            <h3>Why Use XML-RPC?</h3>
+            <ul>
+                <li><strong>Simplicity:</strong> Easier to implement than SOAP</li>
+                <li><strong>Language Agnostic:</strong> Works with any programming language</li>
+                <li><strong>Platform Independent:</strong> Works across different operating systems</li>
+                <li><strong>HTTP-Based:</strong> Works through firewalls and proxies</li>
+                <li><strong>Human Readable:</strong> XML format is easy to debug</li>
+            </ul>
+            
+            <h3>XML-RPC vs Other Technologies</h3>
+            <table>
+                <tr>
+                    <th>Technology</th>
+                    <th>Complexity</th>
+                    <th>Data Types</th>
+                    <th>Use Case</th>
+                </tr>
+                <tr>
+                    <td>XML-RPC</td>
+                    <td>Low</td>
+                    <td>Basic</td>
+                    <td>Simple remote calls</td>
+                </tr>
+                <tr>
+                    <td>SOAP</td>
+                    <td>High</td>
+                    <td>Complex</td>
+                    <td>Enterprise services</td>
+                </tr>
+                <tr>
+                    <td>REST/JSON</td>
+                    <td>Medium</td>
+                    <td>Complex</td>
+                    <td>Modern web APIs</td>
+                </tr>
+                <tr>
+                    <td>gRPC</td>
+                    <td>High</td>
+                    <td>Complex</td>
+                    <td>High-performance services</td>
+                </tr>
+            </table>
+        </section>
+        
+        <!-- Data Types -->
+        <section>
+            <h2>XML-RPC Data Types</h2>
+            <p>XML-RPC supports the following data types:</p>
+            
+            <table>
+                <tr>
+                    <th>Type</th>
+                    <th>Tag</th>
+                    <th>Example</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>Integer</td>
+                    <td>&lt;int&gt; or &lt;i4&gt;</td>
+                    <td>&lt;int&gt;42&lt;/int&gt;</td>
+                    <td>32-bit signed integer</td>
+                </tr>
+                <tr>
+                    <td>Boolean</td>
+                    <td>&lt;boolean&gt;</td>
+                    <td>&lt;boolean&gt;1&lt;/boolean&gt;</td>
+                    <td>1 for true, 0 for false</td>
+                </tr>
+                <tr>
+                    <td>String</td>
+                    <td>&lt;string&gt;</td>
+                    <td>&lt;string&gt;hello&lt;/string&gt;</td>
+                    <td>Text string (optional tag)</td>
+                </tr>
+                <tr>
+                    <td>Double</td>
+                    <td>&lt;double&gt;</td>
+                    <td>&lt;double&gt;3.14&lt;/double&gt;</td>
+                    <td>Floating-point number</td>
+                </tr>
+                <tr>
+                    <td>Date/Time</td>
+                    <td>&lt;dateTime.iso8601&gt;</td>
+                    <td>&lt;dateTime.iso8601&gt;20050131T03:23:12&lt;/dateTime.iso8601&gt;</td>
+                    <td>ISO 8601 formatted date</td>
+                </tr>
+                <tr>
+                    <td>Base64</td>
+                    <td>&lt;base64&gt;</td>
+                    <td>&lt;base64&gt;SGVsbG8gV29ybGQ=&lt;/base64&gt;</td>
+                    <td>Base64-encoded binary data</td>
+                </tr>
+                <tr>
+                    <td>Array</td>
+                    <td>&lt;array&gt;</td>
+                    <td>See example below</td>
+                    <td>Ordered collection</td>
+                </tr>
+                <tr>
+                    <td>Struct</td>
+                    <td>&lt;struct&gt;</td>
+                    <td>See example below</td>
+                    <td>Named collection</td>
+                </tr>
+            </table>
+            
+            <h3>Array Example</h3>
+            <div class="code-block">
+&lt;array&gt;
+  &lt;data&gt;
+    &lt;value&gt;&lt;int&gt;1&lt;/int&gt;&lt;/value&gt;
+    &lt;value&gt;&lt;int&gt;2&lt;/int&gt;&lt;/value&gt;
+    &lt;value&gt;&lt;string&gt;hello&lt;/string&gt;&lt;/value&gt;
+  &lt;/data&gt;
+&lt;/array&gt;
+            </div>
+            
+            <h3>Struct Example</h3>
+            <div class="code-block">
+&lt;struct&gt;
+  &lt;member&gt;
+    &lt;name&gt;name&lt;/name&gt;
+    &lt;value&gt;&lt;string&gt;John Doe&lt;/string&gt;&lt;/value&gt;
+  &lt;/member&gt;
+  &lt;member&gt;
+    &lt;name&gt;age&lt;/name&gt;
+    &lt;value&gt;&lt;int&gt;30&lt;/int&gt;&lt;/value&gt;
+  &lt;/member&gt;
+  &lt;member&gt;
+    &lt;name&gt;active&lt;/name&gt;
+    &lt;value&gt;&lt;boolean&gt;1&lt;/boolean&gt;&lt;/value&gt;
+  &lt;/member&gt;
+&lt;/struct&gt;
+            </div>
+        </section>
+        
+        <!-- Request/Response -->
+        <section>
+            <h2>XML-RPC Request & Response Format</h2>
+            
+            <h3>Method Call (Request)</h3>
+            <div class="code-block">
+&lt;?xml version="1.0"?&gt;
+&lt;methodCall&gt;
+  &lt;methodName&gt;examples.getStateName&lt;/methodName&gt;
+  &lt;params&gt;
+    &lt;param&gt;&lt;value&gt;&lt;i4&gt;41&lt;/i4&gt;&lt;/value&gt;&lt;/param&gt;
+  &lt;/params&gt;
+&lt;/methodCall&gt;
+            </div>
+            
+            <h3>Successful Response</h3>
+            <div class="code-block">
+&lt;?xml version="1.0"?&gt;
+&lt;methodResponse&gt;
+  &lt;params&gt;
+    &lt;param&gt;&lt;value&gt;&lt;string&gt;South Dakota&lt;/string&gt;&lt;/value&gt;&lt;/param&gt;
+  &lt;/params&gt;
+&lt;/methodResponse&gt;
+            </div>
+            
+            <h3>Fault Response (Error)</h3>
+            <div class="code-block">
+&lt;?xml version="1.0"?&gt;
+&lt;methodResponse&gt;
+  &lt;fault&gt;
+    &lt;value&gt;
+      &lt;struct&gt;
+        &lt;member&gt;
+          &lt;name&gt;faultCode&lt;/name&gt;
+          &lt;value&gt;&lt;i4&gt;4&lt;/i4&gt;&lt;/value&gt;
+        &lt;/member&gt;
+        &lt;member&gt;
+          &lt;name&gt;faultString&lt;/name&gt;
+          &lt;value&gt;&lt;string&gt;Too many parameters&lt;/string&gt;&lt;/value&gt;
+        &lt;/member&gt;
+      &lt;/struct&gt;
+    &lt;/value&gt;
+  &lt;/fault&gt;
+&lt;/methodResponse&gt;
+            </div>
+        </section>
+        
+        <!-- PHP Implementation -->
+        <section>
+            <h2>PHP XML-RPC Functions</h2>
+            
+            <h3>Essential Functions</h3>
+            <table>
+                <tr>
+                    <th>Function</th>
+                    <th>Purpose</th>
+                </tr>
+                <tr>
+                    <td><code>xmlrpc_encode()</code></td>
+                    <td>Convert PHP value to XML-RPC string</td>
+                </tr>
+                <tr>
+                    <td><code>xmlrpc_decode()</code></td>
+                    <td>Convert XML-RPC string to PHP value</td>
+                </tr>
+                <tr>
+                    <td><code>xmlrpc_encode_request()</code></td>
+                    <td>Generate an XML-RPC method call</td>
+                </tr>
+                <tr>
+                    <td><code>xmlrpc_server_create()</code></td>
+                    <td>Create an XML-RPC server</td>
+                </tr>
+                <tr>
+                    <td><code>xmlrpc_server_destroy()</code></td>
+                    <td>Destroy an XML-RPC server resource</td>
+                </tr>
+                <tr>
+                    <td><code>xmlrpc_server_register_introspection_function()</code></td>
+                    <td>Register introspection methods</td>
+                </tr>
+            </table>
+            
+            <h3>Quick Example: Encoding Values</h3>
+            <div class="code-block">
+&lt;?php
+// Encode a simple value
+echo xmlrpc_encode(42);
+// Output: &lt;?xml version="1.0"?&gt;&lt;params&gt;&lt;param&gt;&lt;value&gt;&lt;int&gt;42&lt;/int&gt;&lt;/value&gt;&lt;/param&gt;&lt;/params&gt;
+
+// Encode an array
+echo xmlrpc_encode([1, 2, 3]);
+
+// Encode a struct (associative array)
+echo xmlrpc_encode(['name' => 'John', 'age' => 30]);
+
+// Create a method call
+echo xmlrpc_encode_request('math.add', [5, 3]);
+?&gt;
+            </div>
+            
+            <h3>Quick Example: Decoding Values</h3>
+            <div class="code-block">
+&lt;?php
+$xml = '&lt;?xml version="1.0"?&gt;&lt;params&gt;&lt;param&gt;&lt;value&gt;&lt;int&gt;42&lt;/int&gt;&lt;/value&gt;&lt;/param&gt;&lt;/params&gt;';
+
+// Decode the XML-RPC response
+$value = xmlrpc_decode($xml);
+echo $value; // Output: 42
+?&gt;
+            </div>
+        </section>
+        
+        <!-- Server Implementation -->
+        <section>
+            <h2>Building an XML-RPC Server</h2>
+            
+            <h3>Simple Server Pattern</h3>
+            <div class="code-block">
+&lt;?php
+// Create server
+$server = xmlrpc_server_create();
+
+// Define handler functions
+function add_numbers($method_params) {
+    $a = $method_params[0];
+    $b = $method_params[1];
+    return $a + $b;
+}
+
+// Register introspection (optional)
+xmlrpc_server_register_introspection_function($server);
+
+// Handle incoming requests
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $request = file_get_contents('php://input');
+    $result = xmlrpc_server_call_method($server, $request, null);
+    
+    header('Content-Type: text/xml');
+    echo xmlrpc_encode_request(null, $result, ['output_type' => 'xml']);
+}
+
+xmlrpc_server_destroy($server);
+?&gt;
+            </div>
+            
+            <div class="note">
+                <strong>Note:</strong> Modern servers often use classes or callbacks for better organization and maintainability.
+            </div>
+        </section>
+        
+        <!-- Client Implementation -->
+        <section>
+            <h2>Building an XML-RPC Client</h2>
+            
+            <h3>Simple Client Pattern</h3>
+            <div class="code-block">
+&lt;?php
+function xmlrpc_call($url, $method, $params = []) {
+    // Create request
+    $request = xmlrpc_encode_request($method, $params);
+    
+    // Send via HTTP
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $request);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, 
+        ['Content-Type: application/xml']
+    );
+    
+    $response = curl_exec($ch);
+    curl_close($ch);
+    
+    // Decode response
+    return xmlrpc_decode($response);
+}
+
+// Usage
+$result = xmlrpc_call(
+    'http://example.com/server.php',
+    'math.add',
+    [5, 3]
+);
+echo "Result: " . $result;
+?&gt;
+            </div>
+        </section>
+        
+        <!-- Error Handling -->
+        <section>
+            <h2>Error Handling & Fault Codes</h2>
+            
+            <p>When an error occurs, XML-RPC returns a fault response with a code and message:</p>
+            
+            <table>
+                <tr>
+                    <th>Fault Code Range</th>
+                    <th>Meaning</th>
+                    <th>Example</th>
+                </tr>
+                <tr>
+                    <td>0-99</td>
+                    <td>Reserved by XML-RPC spec</td>
+                    <td>Method not found</td>
+                </tr>
+                <tr>
+                    <td>100-199</td>
+                    <td>Server errors</td>
+                    <td>Database connection failed</td>
+                </tr>
+                <tr>
+                    <td>200-299</td>
+                    <td>Client errors</td>
+                    <td>Invalid parameters</td>
+                </tr>
+                <tr>
+                    <td>300+</td>
+                    <td>Application specific</td>
+                    <td>Custom application errors</td>
+                </tr>
+            </table>
+            
+            <h3>Handling Faults in PHP</h3>
+            <div class="code-block">
+&lt;?php
+$result = xmlrpc_call($url, $method, $params);
+
+// Check for fault
+if (is_array($result) && isset($result['faultCode'])) {
+    $fault_code = $result['faultCode'];
+    $fault_string = $result['faultString'];
+    
+    echo "Error [$fault_code]: $fault_string";
+} else {
+    echo "Success: " . var_export($result, true);
+}
+?&gt;
+            </div>
+        </section>
+        
+        <!-- Security -->
+        <section>
+            <h2>Security Considerations</h2>
+            
+            <h3>Best Practices</h3>
+            <ul>
+                <li><strong>Input Validation:</strong> Always validate and sanitize input parameters</li>
+                <li><strong>Use HTTPS:</strong> Encrypt traffic in production environments</li>
+                <li><strong>Authentication:</strong> Implement username/password or token-based authentication</li>
+                <li><strong>Authorization:</strong> Verify user permissions before executing methods</li>
+                <li><strong>Rate Limiting:</strong> Prevent abuse by limiting request frequency</li>
+                <li><strong>Logging:</strong> Log all method calls for auditing</li>
+                <li><strong>XML Validation:</strong> Protect against XXE (XML External Entity) attacks</li>
+                <li><strong>Error Messages:</strong> Don't expose internal system details in error messages</li>
+            </ul>
+            
+            <h3>Secure Server Example</h3>
+            <div class="code-block">
+&lt;?php
+class SecureXMLRPCServer {
+    private $allowed_methods = [];
+    private $auth_token = null;
+    
+    public function handle_request() {
+        // Check authentication
+        if (!$this->authenticate()) {
+            return ['faultCode' => 401, 'faultString' => 'Unauthorized'];
+        }
+        
+        // Validate XML
+        $request = file_get_contents('php://input');
+        if (!$this->is_valid_xml($request)) {
+            return ['faultCode' => 400, 'faultString' => 'Invalid XML'];
+        }
+        
+        // Continue with method execution...
+    }
+    
+    private function authenticate() {
+        $token = $_SERVER['HTTP_X_AUTH_TOKEN'] ?? null;
+        return $token === $this->auth_token;
+    }
+    
+    private function is_valid_xml($xml) {
+        $dom = new DOMDocument();
+        return @$dom->loadXML($xml);
+    }
+}
+?&gt;
+            </div>
+        </section>
+        
+        <!-- Real-World Examples -->
+        <section>
+            <h2>Real-World Applications</h2>
+            
+            <h3>WordPress Ping</h3>
+            <p>WordPress uses XML-RPC to notify update services when new posts are published.</p>
+            
+            <h3>Blog Aggregators</h3>
+            <p>Services that collect blog posts use XML-RPC to retrieve content from multiple blogs.</p>
+            
+            <h3>Remote Monitoring</h3>
+            <p>System monitoring tools use XML-RPC to collect metrics from distributed servers.</p>
+            
+            <h3>CMS Integration</h3>
+            <p>Content management systems use XML-RPC to sync content across multiple platforms.</p>
+            
+            <h3>IoT Devices</h3>
+            <p>Simple IoT devices use XML-RPC for remote configuration and status reporting.</p>
+        </section>
+        
+        <!-- Quick Reference -->
+        <section>
+            <h2>Quick Reference</h2>
+            
+            <div class="link-grid">
+                <div class="link-card">
+                    <a href="server.php">Basic Server Demo</a>
+                    <p>Simple XML-RPC server with basic methods</p>
+                </div>
+                <div class="link-card">
+                    <a href="advanced_server.php">Advanced Server Demo</a>
+                    <p>Advanced features with complex data types</p>
+                </div>
+                <div class="link-card">
+                    <a href="https://www.xmlrpc.com/spec">XML-RPC Specification</a>
+                    <p>Official XML-RPC specification</p>
+                </div>
+                <div class="link-card">
+                    <a href="https://www.php.net/manual/en/book.xmlrpc.php">PHP XML-RPC Manual</a>
+                    <p>PHP documentation for XML-RPC functions</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Getting Started -->
+        <section>
+            <h2>Getting Started</h2>
+            
+            <h3>Step 1: Check PHP Configuration</h3>
+            <div class="code-block">
+&lt;?php
+if (extension_loaded('xmlrpc')) {
+    echo "✓ XML-RPC extension is enabled";
+} else {
+    echo "✗ XML-RPC extension is not enabled";
+}
+?&gt;
+            </div>
+            
+            <h3>Step 2: Create Your First Server</h3>
+            <p>Follow the example in the "Building an XML-RPC Server" section above.</p>
+            
+            <h3>Step 3: Create Your First Client</h3>
+            <p>Follow the example in the "Building an XML-RPC Client" section above.</p>
+            
+            <h3>Step 4: Test Your Implementation</h3>
+            <p>Use cURL, Postman, or the provided client examples to test your server.</p>
+            
+            <div class="success">
+                <strong>Pro Tip:</strong> Start with simple data types and methods, then gradually add complexity as you become more comfortable with XML-RPC.
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <p>&copy; 2024 XML-RPC in PHP Tutorial | Made with ❤️</p>
+    </footer>
+</body>
+</html>
